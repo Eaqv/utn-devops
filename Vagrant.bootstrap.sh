@@ -1,13 +1,25 @@
 #!/usr/bin/env bash
 set -e
 
+# Instalar Nginx
 sudo apt-get update -y
-sudo apt-get install -y apache2
+sudo apt-get install -y nginx
 
-sudo systemctl enable apache2
-sudo systemctl restart apache2
+# Configurar Nginx para servir DESDE /vagrant (tu carpeta del proyecto con tu index.html)
+sudo bash -c 'cat > /etc/nginx/sites-available/default' <<'EOF'
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    root /vagrant;
+    index index.html index.htm;
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+EOF
 
-# Publicar tu app
-sudo rm -f /var/www/html/index.html
-sudo cp /vagrant/index.html /var/www/html/index.html
-sudo chown www-data:www-data /var/www/html/index.html
+# Probar y levantar
+sudo nginx -t
+sudo systemctl enable nginx
+sudo systemctl restart nginx
